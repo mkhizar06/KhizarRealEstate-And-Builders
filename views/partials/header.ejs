@@ -1,9 +1,57 @@
-<header class="site-header" style="background:#0f172a;color:#fff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+<style>
+  .nav-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid #475569;
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .nav-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-nav {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    .main-nav.open {
+      display: flex;
+    }
+  }
+</style>
+
+<header class="site-header" style="background:#0f172a;color:#fff;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
   <a href="/" style="color:#fff;text-decoration:none;font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:0.6rem;">
     <img src="/assets/images/logo.jpg" alt="Khizar Real Estate Logo" style="height:36px;width:36px;border-radius:6px;object-fit:cover;">
     <span>Khizar Real Estate &amp; Builders</span>
   </a>
-  <nav aria-label="Main navigation" style="display:flex;gap:1.25rem;flex-wrap:wrap;">
+
+  <button id="nav-toggle-btn" class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="main-nav">
+    &#9776;
+  </button>
+
+  <nav id="main-nav" class="main-nav" aria-label="Main navigation">
     <a href="/" style="color:<%= currentPath === '/' ? '#fbbf24' : '#e2e8f0' %>;text-decoration:none;font-weight:500;">Home</a>
     <a href="/projects" style="color:<%= currentPath === '/projects' ? '#fbbf24' : '#e2e8f0' %>;text-decoration:none;font-weight:500;">Projects</a>
     <a href="/services" style="color:<%= currentPath === '/services' ? '#fbbf24' : '#e2e8f0' %>;text-decoration:none;font-weight:500;">Services</a>
@@ -13,3 +61,16 @@
     <a href="/contact" style="color:<%= currentPath === '/contact' ? '#fbbf24' : '#e2e8f0' %>;text-decoration:none;font-weight:500;">Contact</a>
   </nav>
 </header>
+
+<script>
+  (() => {
+    const toggleBtn = document.getElementById('nav-toggle-btn');
+    const nav = document.getElementById('main-nav');
+    if (!toggleBtn || !nav) return;
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+  })();
+</script>
