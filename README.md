@@ -49,4 +49,4 @@ A full-stack web application for **Khizar Real Estate & Builders** (Bahria Encla
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` in your browser.
+   Open `http://localhost:5000` in your browser.
