@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Khizar Real Estate &amp; Builders - house construction in Bahria Enclave, Islamabad.">
+  <title><%= title %> | Khizar Real Estate &amp; Builders</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <%- include('../partials/header') %>
+
+  <main id="main">
+    <section class="page-title">
+      <h1>Portfolio of Excellence</h1>
+      <p>Browse our ongoing and completed houses in Bahria Enclave.</p>
+    </section>
+    <div class="container projects-layout">
+      <aside class="panel" aria-label="Search and filters">
+        <h2>Find a project</h2>
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Type a name or word">
+        <label for="sector">Filter by sector</label>
+        <select id="sector">
+          <option value="all">All sectors</option>
+          <option value="A">Sector A</option>
+          <option value="H">Sector H</option>
+          <option value="M">Sector M</option>
+          <option value="N">Sector N</option>
+        </select>
+        <div class="status-buttons">
+          <button type="button" class="status-btn active" data-status="all">All</button>
+          <button type="button" class="status-btn" data-status="In Progress">Ongoing</button>
+          <button type="button" class="status-btn" data-status="Completed">Completed</button>
+        </div>
+        <div class="map">
+          <strong>Map: Bahria Enclave</strong>
+          <ul>
+            <li>Sector A: Urban Boulevard</li>
+            <li>Sector H: Corner Plots</li>
+            <li>Sector M: Luxury Villas</li>
+            <li>Sector N: Modern Houses</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section aria-label="Projects" id="projects-grid" style="display:grid;gap:1.5rem;">
+        <% if (projects.length === 0) { %>
+          <p>No projects found.</p>
+        <% } else { %>
+          <% projects.forEach((p) => { %>
+            <article class="card project-card"
+              data-title="<%= p.title.toLowerCase() %>"
+              data-sector="<%= p.sector.toLowerCase() %>"
+              data-status="<%= p.status.toLowerCase() %>"
+              style="text-align:left;padding:1.25rem;">
+              <img src="<%= p.photo %>" alt="<%= p.title %>" style="width:100%;height:220px;object-fit:cover;border-radius:8px;margin-bottom:0.85rem;">
+              <span style="display:inline-block;background:#0f172a;color:#fbbf24;font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:999px;margin-bottom:0.5rem;"><%= p.status %></span>
+              <h3 style="margin:0.25rem 0;"><%= p.title %></h3>
+              <p style="margin:0.25rem 0;color:#475569;font-size:0.9rem;"><strong>Sector:</strong> <%= p.sector %></p>
+              <p style="margin:0.5rem 0;"><%= p.description %></p>
+              <p style="margin:0.25rem 0;font-size:0.9rem;"><strong>Specs:</strong> <%= p.specification %></p>
+              <% if (p.text) { %>
+                <blockquote style="margin:0.75rem 0 0;padding-left:0.75rem;border-left:3px solid #fbbf24;color:#334155;font-style:italic;">"<%= p.text %>"</blockquote>
+              <% } %>
+            </article>
+          <% }) %>
+        <% } %>
+      </section>
+
+      <aside aria-label="Lists">
+        <div class="panel">
+          <h2>Project list</h2>
+          <ul class="side-list">
+            <% projects.forEach((p) => { %>
+              <li><%= p.title %></li>
+            <% }) %>
+          </ul>
+        </div>
+        <div class="panel" style="margin-top:1.5rem">
+          <h2>Categories</h2>
+          <ul class="side-list">
+            <li>Houses up to 5 Marla</li>
+            <li>Houses 7 to 10 Marla</li>
+            <li>Kanal houses</li>
+            <li>Duplexes</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/chatbot') %>
+
+  <script>
+    (() => {
+      const searchInput = document.getElementById('search');
+      const sectorSelect = document.getElementById('sector');
+      const statusBtns = document.querySelectorAll('.status-btn');
+      const cards = document.querySelectorAll('.project-card');
+      let activeStatus = 'all';
+
+      function filterProjects() {
+        const q = searchInput.value.trim().toLowerCase();
+        const sec = sectorSelect.value.toLowerCase();
+
+        cards.forEach((card) => {
+          const title = card.dataset.title || '';
+          const sector = card.dataset.sector || '';
+          const status = card.dataset.status || '';
+
+          const matchSearch = !q || title.includes(q) || sector.includes(q);
+          const matchSector = sec === 'all' || sector.includes(sec);
+          const matchStatus = activeStatus === 'all' || status === activeStatus.toLowerCase();
+
+          card.style.display = matchSearch && matchSector && matchStatus ? 'block' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', filterProjects);
+      sectorSelect.addEventListener('change', filterProjects);
+      statusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          statusBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeStatus = btn.dataset.status;
+          filterProjects();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

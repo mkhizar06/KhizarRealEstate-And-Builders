@@ -1,0 +1,122 @@
+<div id="ai-chatbot" style="position:fixed;bottom:20px;right:20px;z-index:9999;font-family:inherit;">
+  <button id="chat-toggle-btn" type="button" aria-label="Open AI Real Estate Assistant"
+    style="background:#0f172a;color:#fff;border:2px solid #fbbf24;border-radius:999px;padding:0.75rem 1.25rem;font-size:1rem;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.22);display:flex;align-items:center;gap:0.5rem;">
+    <span>&#128172;</span>
+    <span>Ask Khizar AI</span>
+  </button>
+
+  <div id="chat-window" hidden
+    style="width:360px;max-width:calc(100vw - 32px);height:480px;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,0.28);border:1px solid #e2e8f0;display:flex;flex-direction:column;overflow:hidden;margin-top:0.75rem;">
+    <div style="background:#0f172a;color:#fff;padding:0.85rem 1rem;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong style="display:block;font-size:0.95rem;">Khizar AI Assistant</strong>
+        <small style="color:#fbbf24;font-size:0.75rem;">Real Estate &amp; Construction Expert</small>
+      </div>
+      <button id="chat-close-btn" type="button" aria-label="Close chat"
+        style="background:transparent;border:none;color:#cbd5e1;font-size:1.25rem;cursor:pointer;line-height:1;">&times;</button>
+    </div>
+
+    <div id="chat-messages" style="flex:1;padding:1rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.75rem;background:#f8fafc;">
+      <div style="background:#e2e8f0;color:#0f172a;padding:0.65rem 0.85rem;border-radius:10px;max-width:85%;font-size:0.9rem;">
+        Assalam-o-Alaikum! I'm the Khizar Real Estate &amp; Builders AI assistant. Ask me about construction costs, 5/8/10 Marla or Kanal houses, timelines, or Bahria Enclave sectors.
+      </div>
+    </div>
+
+    <div style="padding:0.5rem 0.75rem;background:#f1f5f9;display:flex;gap:0.4rem;flex-wrap:wrap;border-top:1px solid #e2e8f0;">
+      <button type="button" class="chat-quick-btn" data-prompt="What is the estimated cost of building a 5 Marla house?" style="font-size:0.75rem;padding:0.25rem 0.5rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">5 Marla cost?</button>
+      <button type="button" class="chat-quick-btn" data-prompt="How long does house construction take?" style="font-size:0.75rem;padding:0.25rem 0.5rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">Timeline?</button>
+      <button type="button" class="chat-quick-btn" data-prompt="Which sectors in Bahria Enclave do you build in?" style="font-size:0.75rem;padding:0.25rem 0.5rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">Sectors?</button>
+    </div>
+
+    <form id="chat-form" style="display:flex;gap:0.5rem;padding:0.75rem;border-top:1px solid #e2e8f0;background:#fff;">
+      <input id="chat-input" type="text" placeholder="Ask about construction or plots..." required
+        style="flex:1;padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.9rem;outline:none;">
+      <button type="submit" id="chat-send-btn"
+        style="background:#0f172a;color:#fbbf24;border:none;border-radius:8px;padding:0.55rem 0.9rem;font-weight:600;cursor:pointer;">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const toggleBtn = document.getElementById('chat-toggle-btn');
+    const closeBtn = document.getElementById('chat-close-btn');
+    const chatWindow = document.getElementById('chat-window');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+    const quickBtns = document.querySelectorAll('.chat-quick-btn');
+    const history = [];
+
+    function appendMessage(role, text) {
+      const bubble = document.createElement('div');
+      bubble.style.padding = '0.65rem 0.85rem';
+      bubble.style.borderRadius = '10px';
+      bubble.style.maxWidth = '85%';
+      bubble.style.fontSize = '0.9rem';
+      bubble.style.whiteSpace = 'pre-wrap';
+      if (role === 'user') {
+        bubble.style.alignSelf = 'flex-end';
+        bubble.style.background = '#0f172a';
+        bubble.style.color = '#fff';
+      } else {
+        bubble.style.alignSelf = 'flex-start';
+        bubble.style.background = '#e2e8f0';
+        bubble.style.color = '#0f172a';
+      }
+      bubble.textContent = text;
+      chatMessages.appendChild(bubble);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return bubble;
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      appendMessage('user', trimmed);
+      history.push({ role: 'user', content: trimmed });
+      chatInput.value = '';
+
+      const thinking = appendMessage('assistant', 'Thinking...');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: trimmed, history }),
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || 'Sorry, I could not process that request.';
+        thinking.textContent = reply;
+        history.push({ role: 'assistant', content: reply });
+      } catch (err) {
+        thinking.textContent = 'Network error. Please try again.';
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = chatWindow.hasAttribute('hidden');
+      if (isHidden) {
+        chatWindow.removeAttribute('hidden');
+        chatWindow.style.display = 'flex';
+        chatInput.focus();
+      } else {
+        chatWindow.setAttribute('hidden', '');
+        chatWindow.style.display = 'none';
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      chatWindow.setAttribute('hidden', '');
+      chatWindow.style.display = 'none';
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(chatInput.value);
+    });
+
+    quickBtns.forEach((btn) => {
+      btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
+    });
+  })();
+</script>
